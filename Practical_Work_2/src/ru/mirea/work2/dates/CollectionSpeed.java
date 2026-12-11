@@ -1,18 +1,44 @@
 package ru.mirea.work2.dates;
-import java.util.*;
+
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.List;
+
 public class CollectionSpeed {
-    private static long measure(List<Integer> list, int repeats) {
+    public static void checkList(List<Integer> list) {
         long start = System.nanoTime();
-        for (int r=0; r<repeats; r++) list.add(r);
-        long add = System.nanoTime()-start; int middle=list.size()/2;
-        start=System.nanoTime(); for(int r=0;r<repeats;r++) list.add(middle, r);
-        long insert=System.nanoTime()-start;
-        start=System.nanoTime(); for(int r=0;r<repeats;r++) list.remove(middle);
-        long remove=System.nanoTime()-start;
-        start=System.nanoTime(); for(int r=0;r<repeats;r++) list.contains(r);
-        long search=System.nanoTime()-start;
-        System.out.println(list.getClass().getSimpleName()+" add="+add+" insert="+insert+" remove="+remove+" find="+search);
-        return add+insert+remove+search;
+        for (int i = 0; i < 1000; i++) {
+            list.add(i);
+        }
+        long addTime = System.nanoTime() - start;
+
+        start = System.nanoTime();
+        for (int i = 0; i < 100; i++) {
+            list.add(500, i);
+        }
+        long insertTime = System.nanoTime() - start;
+
+        start = System.nanoTime();
+        for (int i = 0; i < 100; i++) {
+            list.remove(500);
+        }
+        long removeTime = System.nanoTime() - start;
+
+        start = System.nanoTime();
+        for (int i = 0; i < 1000; i++) {
+            list.contains(i);
+        }
+        long searchTime = System.nanoTime() - start;
+
+        System.out.println(list.getClass().getSimpleName());
+        System.out.println("Добавление: " + addTime + " нс");
+        System.out.println("Вставка: " + insertTime + " нс");
+        System.out.println("Удаление: " + removeTime + " нс");
+        System.out.println("Поиск: " + searchTime + " нс");
     }
-    public static void main(String[] args) { for(int i=0;i<3;i++){measure(new ArrayList<>(),1000);measure(new LinkedList<>(),1000);} }
+
+    public static void main(String[] args) {
+        checkList(new ArrayList<Integer>());
+        checkList(new LinkedList<Integer>());
+    }
 }

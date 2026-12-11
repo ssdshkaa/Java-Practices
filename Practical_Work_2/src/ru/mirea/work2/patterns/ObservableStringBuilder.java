@@ -1,11 +1,10 @@
 package ru.mirea.work2.patterns;
 
 import java.util.ArrayList;
-import java.util.List;
 
 public class ObservableStringBuilder {
-    private final StringBuilder value = new StringBuilder();
-    private final List<StringListener> listeners = new ArrayList<>();
+    private StringBuilder text = new StringBuilder();
+    private ArrayList<StringListener> listeners = new ArrayList<StringListener>();
 
     public void subscribe(StringListener listener) {
         listeners.add(listener);
@@ -15,58 +14,58 @@ public class ObservableStringBuilder {
         listeners.remove(listener);
     }
 
-    public ObservableStringBuilder append(String text) {
-        value.append(text);
+    private void notifyListeners() {
+        for (StringListener listener : listeners) {
+            listener.textChanged(text.toString());
+        }
+    }
+
+    public ObservableStringBuilder append(String value) {
+        text.append(value);
         notifyListeners();
         return this;
     }
 
-    public ObservableStringBuilder insert(int index, String text) {
-        value.insert(index, text);
+    public ObservableStringBuilder insert(int index, String value) {
+        text.insert(index, value);
         notifyListeners();
         return this;
     }
 
     public ObservableStringBuilder delete(int start, int end) {
-        value.delete(start, end);
+        text.delete(start, end);
         notifyListeners();
         return this;
     }
 
-    public ObservableStringBuilder replace(int start, int end, String text) {
-        value.replace(start, end, text);
+    public ObservableStringBuilder replace(int start, int end, String value) {
+        text.replace(start, end, value);
         notifyListeners();
         return this;
     }
 
     public ObservableStringBuilder reverse() {
-        value.reverse();
+        text.reverse();
         notifyListeners();
         return this;
     }
 
-    private void notifyListeners() {
-        String currentText = value.toString();
-        List<StringListener> copy = new ArrayList<>(listeners);
-        for (StringListener listener : copy) {
-            listener.textChanged(currentText);
-        }
-    }
-
+    @Override
     public String toString() {
-        return value.toString();
+        return text.toString();
     }
 
     public static void main(String[] args) {
-        ObservableStringBuilder text = new ObservableStringBuilder();
+        ObservableStringBuilder builder = new ObservableStringBuilder();
         PrintStringListener listener = new PrintStringListener();
-        text.subscribe(listener);
-        text.append("Привет");
-        text.insert(0, "!");
-        text.delete(0, 1);
-        text.replace(0, 1, "п");
-        text.reverse();
-        text.unsubscribe(listener);
-        text.append("!");
+
+        builder.subscribe(listener);
+        builder.append("Привет");
+        builder.insert(0, "!");
+        builder.delete(0, 1);
+        builder.replace(0, 1, "п");
+        builder.reverse();
+        builder.unsubscribe(listener);
+        builder.append("!");
     }
 }

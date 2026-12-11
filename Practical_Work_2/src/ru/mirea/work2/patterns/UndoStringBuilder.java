@@ -1,82 +1,82 @@
 package ru.mirea.work2.patterns;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
+import java.util.ArrayList;
 
 public class UndoStringBuilder {
-    private final StringBuilder value = new StringBuilder();
-    private final Deque<Command> history = new ArrayDeque<>();
+    private StringBuilder text = new StringBuilder();
+    private ArrayList<Command> history = new ArrayList<Command>();
 
     private interface Command {
         void undo();
     }
 
-    private class SaveTextCommand implements Command {
-        private final String previousText;
+    private class RestoreText implements Command {
+        private String oldText;
 
-        SaveTextCommand(String previousText) {
-            this.previousText = previousText;
+        public RestoreText(String oldText) {
+            this.oldText = oldText;
         }
 
         public void undo() {
-            value.setLength(0);
-            value.append(previousText);
+            text.setLength(0);
+            text.append(oldText);
         }
     }
 
     private void save() {
-        history.push(new SaveTextCommand(value.toString()));
+        history.add(new RestoreText(text.toString()));
     }
 
-    public UndoStringBuilder append(String text) {
+    public UndoStringBuilder append(String value) {
         save();
-        value.append(text);
+        text.append(value);
         return this;
     }
 
-    public UndoStringBuilder insert(int index, String text) {
+    public UndoStringBuilder insert(int index, String value) {
         save();
-        value.insert(index, text);
+        text.insert(index, value);
         return this;
     }
 
     public UndoStringBuilder delete(int start, int end) {
         save();
-        value.delete(start, end);
+        text.delete(start, end);
         return this;
     }
 
-    public UndoStringBuilder replace(int start, int end, String text) {
+    public UndoStringBuilder replace(int start, int end, String value) {
         save();
-        value.replace(start, end, text);
+        text.replace(start, end, value);
         return this;
     }
 
     public UndoStringBuilder reverse() {
         save();
-        value.reverse();
+        text.reverse();
         return this;
     }
 
-    public boolean undo() {
-        if (history.isEmpty()) {
-            return false;
+    public void undo() {
+        if (history.size() > 0) {
+            Command last = history.remove(history.size() - 1);
+            last.undo();
         }
-        history.pop().undo();
-        return true;
     }
 
+    @Override
     public String toString() {
-        return value.toString();
+        return text.toString();
     }
 
     public static void main(String[] args) {
-        UndoStringBuilder text = new UndoStringBuilder();
-        text.append("Hello");
-        text.append(" world");
-        text.reverse();
-        System.out.println(text);
-        text.undo();
-        System.out.println(text);
+        UndoStringBuilder builder = new UndoStringBuilder();
+        builder.append("Hello");
+        builder.append(" world");
+        System.out.println(builder);
+        builder.undo();
+        System.out.println(builder);
+        builder.reverse();
+        System.out.println(builder);
     }
 }

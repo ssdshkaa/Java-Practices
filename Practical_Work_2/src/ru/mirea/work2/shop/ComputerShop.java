@@ -10,29 +10,36 @@ public class ComputerShop {
         ComputerInput input = new ScannerComputerInput(scanner);
 
         while (true) {
-            System.out.println("1 Добавить, 2 Удалить, 3 Найти, 4 Список, 0 Выход");
+            System.out.println("1 - Добавить, 2 - Удалить, 3 - Найти, 4 - Список, 0 - Выход");
             String choice = scanner.nextLine();
 
             if (choice.equals("0")) {
                 break;
-            } else if (choice.equals("1")) {
-                shop.addComputer(input.readComputer());
-                System.out.println("Компьютер добавлен");
+            }
+
+            if (choice.equals("1")) {
+                try {
+                    Computer computer = input.readComputer();
+                    shop.addComputer(computer);
+                    System.out.println("Компьютер добавлен");
+                } catch (IllegalArgumentException e) {
+                    System.out.println("Ошибка ввода: " + e.getMessage());
+                }
             } else if (choice.equals("2")) {
                 showAll(shop);
                 System.out.print("Номер компьютера: ");
                 try {
-                    int index = Integer.parseInt(scanner.nextLine());
-                    if (shop.removeComputer(index)) {
+                    int number = Integer.parseInt(scanner.nextLine());
+                    if (shop.removeComputer(number)) {
                         System.out.println("Компьютер удалён");
                     } else {
-                        System.out.println("Нет компьютера с таким номером");
+                        System.out.println("Такого номера нет");
                     }
-                } catch (NumberFormatException exception) {
-                    System.out.println("Введите номер компьютера цифрами");
+                } catch (NumberFormatException e) {
+                    System.out.println("Нужно ввести число");
                 }
             } else if (choice.equals("3")) {
-                System.out.print("Текст для поиска: ");
+                System.out.print("Введите текст для поиска: ");
                 Computer found = shop.findComputer(scanner.nextLine());
                 if (found == null) {
                     System.out.println("Компьютер не найден");
@@ -41,14 +48,15 @@ public class ComputerShop {
                 }
             } else if (choice.equals("4")) {
                 showAll(shop);
+            } else {
+                System.out.println("Нет такого пункта");
             }
         }
     }
 
-    private static void showAll(Shop shop) {
+    public static void showAll(Shop shop) {
         if (shop.getComputerCount() == 0) {
             System.out.println("Список пуст");
-            return;
         }
         for (int i = 0; i < shop.getComputerCount(); i++) {
             System.out.println(i + ": " + shop.getComputer(i));
